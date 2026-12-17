@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>نزاع النيل — تحميل</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#17324a,#080c11 70%);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#eaf2f8;
+    padding:28px 20px 40px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:420px;text-align:center}
+  .icon{width:104px;height:104px;border-radius:24px;margin:0 auto 16px;display:block;
+    box-shadow:0 10px 30px rgba(0,0,0,.55)}
+  h1{font-size:27px;letter-spacing:1px;background:linear-gradient(180deg,#ffe6a8,#e0a51b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+  .sub{font-size:13px;opacity:.72;line-height:1.7;margin-bottom:22px}
+  .btn{display:block;width:100%;border:0;font-family:inherit;padding:17px;border-radius:16px;text-decoration:none;
+    font-size:17px;font-weight:800;color:#10161e;background:linear-gradient(180deg,#ffe08a,#e8a51a);
+    box-shadow:0 8px 26px rgba(232,165,26,.35);cursor:pointer}
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.75;cursor:default}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 0}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8a51a,#ffe08a);transition:width .2s}
+  .meta{display:flex;justify-content:center;gap:18px;margin:14px 0 26px;font-size:12px;opacity:.66;flex-wrap:wrap}
+  .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;
+    padding:16px 18px;text-align:right;margin-bottom:14px}
+  h2{font-size:15px;margin-bottom:10px;color:#ffe6a8}
+  ol,ul{padding-inline-start:20px;font-size:13px;line-height:1.9;opacity:.9}
+  .note{font-size:11px;opacity:.6;line-height:1.9;margin-top:8px}
+  .tag{display:inline-block;padding:3px 9px;border-radius:99px;background:rgba(95,224,122,.12);
+    border:1px solid rgba(95,224,122,.35);color:#9fe8ab;font-size:11px;font-weight:700;margin:0 3px}
+  code{font-size:10px;opacity:.75;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="icon" src="app-icon.png" alt="نزاع النيل">
+  <h1>نزاع النيل</h1>
+  <p class="sub">لعبة موبايل بثلاثة ممرات وجنغل. بطل مدرّع، أبراج، وحوش، ومباراة كاملة.<br>هذا الإصدار بخريطتك الأصلية وبطل الثور الذي صممته، كما هما بدون أي ضغط.</p>
+  <button class="btn" id="btn" type="button">تحميل التطبيق — 0.14</button>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="meta"><span>الإصدار 0.14</span><span>29.4 ميجابايت</span><span>أندرويد 5.0 وأحدث</span></div>
+
+  <div class="card">
+    <h2>طريقة التثبيت</h2>
+    <ol>
+      <li>اضغط زر التحميل بالأعلى وانتظر ثوانٍ حتى يتجمّع الملف.</li>
+      <li>لو ظهر تحذير، اختر «تنزيل على أي حال» — التطبيق موقّع بمفتاحه الخاص.</li>
+      <li>افتح الملف، ولو طلب الجهاز السماح بالتثبيت من هذا المصدر، فعّله ثم أكمل.</li>
+      <li>افتح اللعبة من الشاشة الرئيسية. تعمل بدون إنترنت.</li>
+    </ol>
+    <p class="note">الملف كبير، فيصل من جزأين يتجمّعان في متصفحك قبل الحفظ. لو تعطّل التجميع:
+      <a href="apk-part0" download="nile-clash-0.14.apk.part0">الجزء 1</a> و
+      <a href="apk-part1" download="nile-clash-0.14.apk.part1">الجزء 2</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2>داخل اللعبة</h2>
+    <ul>
+      <li>خريطتك الأصلية بحجمها الكامل، وبطل الثور بملفه الأصلي.</li>
+      <li>خريطتك تُقرأ عبر أصل داخلي آمن، فتظهر على الهاتف.</li>
+      <li>الكاميرا صارت ككاميرا موبايل: أعلى وأقرب، والبطل تحت منتصف الشاشة قليلًا، وتتبع بسلاسة.</li>
+      <li>الحركة: منطقة ميتة أصغر مع منحنى، تسارع وتوقّف، ومعدّل دوران للبطل بدل الالتفاف في إطار واحد، وانزلاق على الجدران.</li>
+      <li>ضربة الدرع: الجسم كله ينزل مع الضربة، والدرع يمرّ عريضًا حتى يكسر شكل البطل، ثم يكمل الحركة بعد الارتطام.</li>
+      <li>الغبار عند الارتطام صار ناعمًا وقاتمًا وقصير العمر بدل المكعبات البيضاء، وحلقة الصدمة أنعم.</li>
+      <li>المهارة الكبرى: الدرع يرتفع فوق الرأس ثم يُغرس في الأرض، وتخرج القبة والموجات معًا.</li>
+      <li>أيقونات المهارات الثلاث مرسومة: درع مع حلقات الصدمة، درع خلف جدار الصدّ، ودرع تحت قبة الحصن.</li>
+      <li>البطل ثوران: درع، جدار صدّ، وحصن للأبطال.</li>
+      <li>ثلاثة ممرات وجنغل بينها، مع أبراج على كل ممر.</li>
+      <li>موجات مينيونز، معسكرات جنغل، ووحش النيل في الوسط.</li>
+      <li>الشاشة أفقية من أول لحظة، والكاميرا على ارتفاع ثابت في الممر والقاعدة.</li>
+      <li>متجر داخل المباراة: ستة أغراض بشراء مباشر بالذهب.</li>
+      <li>مباراة تنتهي بكسر برج القاعدة.</li>
+    </ul>
+  </div>
+
+  <p class="note">
+    <span class="tag">بدون أذونات</span><span class="tag">بدون إعلانات</span><span class="tag">بدون حساب</span><br>
+    لا يطلب التطبيق أي إذن، ولا يجمع أي بيانات، ولا يحتاج اتصالًا بعد التثبيت.
+    المؤثرات الصوتية فقط، بدون موسيقى.<br>
+    بصمة الملف: <code id="md5">5d5adb2121e63091fcb74d24f7297d16</code>
+  </p>
+</div>
+<script>
+(function(){
+  var PARTS = ['apk-part0','apk-part1'];
+  var btn = document.getElementById('btn');
+  var bar = document.getElementById('bar');
+  var busy = false;
+  function mb(n){ return (n/1048576).toFixed(1); }
+  btn.addEventListener('click', async function(){
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    var total = 0;
+    var chunks = [];
+    try {
+      for (var i = 0; i < PARTS.length; i++) {
+        btn.textContent = 'جارٍ تجميع الملف… ' + (i+1) + ' من ' + PARTS.length;
+        var r = await fetch(PARTS[i], {cache:'force-cache'});
+        if (!r.ok) throw new Error(PARTS[i] + ' ' + r.status);
+        var buf = await r.arrayBuffer();
+        chunks.push(buf);
+        total += buf.byteLength;
+        bar.style.width = Math.round(((i+1)/PARTS.length)*100) + '%';
+      }
+      var blob = new Blob(chunks, {type:'application/vnd.android.package-archive'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'nile-clash-0.14.apk';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+      btn.textContent = 'تم — الملف في التنزيلات (' + mb(total) + ' ميجابايت)';
+    } catch (e) {
+      btn.textContent = 'تعذّر التجميع — استخدم الجزأين بالأسفل';
+      btn.disabled = false; busy = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
