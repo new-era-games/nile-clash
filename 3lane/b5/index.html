@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>نزاع النيل</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b0f14;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+  #app{position:fixed;inset:0}
+  canvas#gl{display:block;width:100%;height:100%}
+
+  /* ---------- landscape HUD: four corners, middle left to the game ---------- */
+  :root{--acc:#ffc857;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+
+  /* score + clock, top centre between the teams */
+  #top{position:absolute;top:calc(var(--sat) + 5px);left:50%;transform:translateX(-50%);direction:ltr;
+    display:flex;align-items:center;gap:10px;padding:2px 12px;border-radius:8px;
+    background:rgba(6,10,15,.5);border:1px solid rgba(255,255,255,.06);font-size:13px;font-weight:800}
+  #top .b{color:#63c8ff}
+  #top .r{color:#ff7f66}
+  #top .clock{font-variant-numeric:tabular-nums;opacity:.7;font-size:11px;font-weight:600;min-width:38px;text-align:center}
+
+  /* gold + K/D/A, top-right */
+  #tr{position:absolute;top:calc(var(--sat) + 5px);right:calc(var(--sar) + 10px);display:flex;align-items:center;gap:10px;
+    padding:3px 10px;border-radius:8px;background:rgba(6,10,15,.5);border:1px solid rgba(255,255,255,.06)}
+  #gold{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--acc)}
+  #gold .coin{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a51b)}
+  #kda{font-size:11px;font-weight:700;opacity:.8;direction:ltr;font-variant-numeric:tabular-nums}
+  #kda b{color:#8fe0a0;font-weight:800}
+  #kda i{color:#ff9b8a;font-style:normal;font-weight:800}
+
+  /* minimap, top-left, big, with system buttons stacked under it */
+  #mapWrap{position:absolute;top:calc(var(--sat) + 6px);left:calc(var(--sal) + 8px);z-index:4}
+  #map{display:block;width:96px;height:74px;border-radius:8px;transition:width .16s,height .16s;background:rgba(6,10,15,.42);border:1px solid rgba(255,255,255,.08)}
+  #mapWrap.big #map{width:340px;height:267px}
+  #mapWrap.big #map{border-color:rgba(255,200,87,.45)}
+  #sys{display:flex;flex-direction:column;gap:6px;margin-top:7px;align-items:flex-start}
+  .sysBtn{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(6,10,15,.5);border:1px solid rgba(255,255,255,.1);color:#cfe0ee;pointer-events:auto}
+
+  /* movement stick, bottom-left, large capture */
+  #stick{position:absolute;left:0;bottom:0;width:38%;height:86%;z-index:5}
+  #stickBase{position:absolute;width:136px;height:136px;border-radius:50%;left:calc(var(--sal) + 96px);bottom:calc(var(--sab) + 66px);
+    transform:translateX(-50%);border:1.5px solid rgba(255,255,255,.12);
+    background:radial-gradient(circle,rgba(255,255,255,.06),rgba(255,255,255,.01) 70%,transparent);opacity:.45;transition:opacity .15s}
+  #stickBase.on{opacity:.95}
+  #knob{position:absolute;width:60px;height:60px;border-radius:50%;left:calc(var(--sal) + 96px);bottom:calc(var(--sab) + 104px);
+    transform:translateX(-50%);background:radial-gradient(circle at 40% 32%,rgba(255,255,255,.45),rgba(200,220,240,.18));
+    border:1.5px solid rgba(255,255,255,.35);opacity:.45;transition:opacity .15s}
+  #knob.on{opacity:.95}
+
+  /* attack bottom-right, large, abilities in an arc around it */
+  #skills{position:absolute;right:0;bottom:0;width:46%;height:92%;z-index:6;pointer-events:none}
+  .btn{position:absolute;border-radius:50%;display:grid;place-items:center;pointer-events:auto;opacity:.9;transition:opacity .15s;
+    background:radial-gradient(circle at 38% 30%,rgba(24,32,42,.9),rgba(7,11,16,.92));
+    border:1.5px solid rgba(255,255,255,.2);box-shadow:0 2px 10px rgba(0,0,0,.55);
+    overflow:hidden;font-weight:800;color:#e6eef6;text-align:center;line-height:1.1}
+  .btn.used{opacity:1}
+  .btn:active{transform:scale(.95);opacity:1}
+  .btn .lbl{position:relative;z-index:2;font-size:10px;text-shadow:0 1px 3px #000;padding:0 2px;transition:opacity .1s}
+  .btn .cd{position:absolute;left:0;right:0;bottom:0;height:0%;background:rgba(4,8,12,.7);z-index:1;transition:height .1s linear}
+  .btn .cdT{position:absolute;inset:0;display:grid;place-items:center;z-index:3;font-size:17px;font-weight:900;
+    color:#cfd8e2;font-variant-numeric:tabular-nums;text-shadow:0 2px 4px #000;opacity:0}
+  .btn.cooling .lbl{opacity:0}
+  .btn.cooling .cdT{opacity:1}
+  .btn.nomana{opacity:.5}
+  .btn.ready{border-color:rgba(255,200,87,.75)}
+  .btn.locked{opacity:.4}
+  #atk{width:96px;height:96px;right:calc(var(--sar) + 18px);bottom:calc(var(--sab) + 18px);
+    border-color:rgba(255,200,87,.5);background:radial-gradient(circle at 38% 30%,rgba(74,54,28,.95),rgba(18,13,7,.95))}
+  #atk .lbl{font-size:13px;color:var(--acc)}
+  #s1{width:62px;height:62px;right:calc(var(--sar) + 119px);bottom:calc(var(--sab) + 35px);border-color:rgba(120,220,160,.55);background:radial-gradient(circle at 38% 30%,rgba(30,58,40,.95),rgba(8,16,11,.95))}
+  #s2{width:62px;height:62px;right:calc(var(--sar) + 104px);bottom:calc(var(--sab) + 83px);border-color:rgba(120,190,255,.55);background:radial-gradient(circle at 38% 30%,rgba(26,44,68,.95),rgba(7,13,20,.95))}
+  #s3{width:62px;height:62px;right:calc(var(--sar) + 57px);bottom:calc(var(--sab) + 116px);border-color:rgba(255,200,87,.55);background:radial-gradient(circle at 38% 30%,rgba(66,50,24,.95),rgba(16,12,6,.95))}
+  .key{position:absolute;top:1px;left:6px;font-size:8px;opacity:.4;z-index:2}
+  .lv{position:absolute;bottom:3px;left:6px;font-size:9.5px;font-weight:800;color:rgba(255,200,87,.8);z-index:2}
+  .plus{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;display:none;place-items:center;
+    background:rgba(255,200,87,.9);color:#1a1206;font-size:10px;font-weight:900;line-height:1;z-index:6;opacity:.85}
+  #pts{position:absolute;right:calc(var(--sar) + 10px);top:calc(var(--sat) + 26px);display:none;
+    padding:2px 8px;border-radius:999px;background:rgba(6,10,15,.7);border:1px solid rgba(255,200,87,.35);
+    color:var(--acc);font-size:9.5px;font-weight:700;z-index:7}
+
+  /* quiet pills at the top edge, never in the middle of the fight */
+  #hint{position:absolute;left:50%;bottom:calc(var(--sab) + 6px);transform:translateX(-50%);
+    font-size:10px;opacity:.35;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+  #banner{position:absolute;top:calc(var(--sat) + 31px);left:50%;transform:translateX(-50%);
+    padding:2px 9px;border-radius:999px;background:rgba(6,10,15,.6);border:1px solid rgba(255,200,87,.2);
+    font-size:9.5px;font-weight:600;white-space:nowrap;color:var(--acc);max-width:40%;overflow:hidden;text-overflow:ellipsis;
+    opacity:0;transition:opacity .2s;pointer-events:none}
+  #banner.on{opacity:1}
+  #hero{display:none}
+  #pips{display:none}
+
+  /* ---------- overlays ---------- */
+  .screen{position:absolute;inset:0;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(ellipse at 50% 35%,rgba(28,58,86,.92),rgba(6,9,14,.97));z-index:20}
+  .screen.hide{display:none}
+  .card{width:100%;max-width:340px;text-align:center}
+  .card h1{font-size:30px;letter-spacing:1px;margin-bottom:6px;
+    background:linear-gradient(180deg,#ffe6a8,#e0a51b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card p{font-size:13px;line-height:1.7;opacity:.8;margin-bottom:18px}
+  .big{display:block;width:100%;padding:16px;border-radius:16px;border:0;font-size:17px;font-weight:800;
+    color:#10161e;background:linear-gradient(180deg,#ffe08a,#e8a51a);box-shadow:0 6px 22px rgba(232,165,26,.35);
+    font-family:inherit;margin-top:10px}
+  .big:active{transform:scale(.97)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}
+  .stats div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}
+  .stats b{display:block;font-size:19px;color:#ffe08a}
+  .stats span{font-size:11px;opacity:.65}
+  #endTitle{font-size:40px;font-weight:900;margin-bottom:2px}
+  .win{color:#7df08a;text-shadow:0 0 26px rgba(90,240,140,.45)}
+  .lose{color:#ff8b7a;text-shadow:0 0 26px rgba(255,110,90,.35)}
+  #load{position:absolute;inset:0;display:grid;place-items:center;background:#0b0f14;z-index:30;font-size:14px;opacity:.85}
+  #load.hide{display:none}
+  #dbg{position:absolute;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);font-size:9px;opacity:.5;
+    font-family:ui-monospace,monospace;display:none;direction:ltr}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+
+  <div id="top">
+    <span class="b" id="kB">0</span><span class="clock" id="clock">0:00</span><span class="r" id="kR">0</span>
+  </div>
+  <div id="tr">
+    <span id="kda"><b id="kK">0</b>/<i id="kD">0</i>/<span id="kA">0</span></span>
+    <span id="gold"><span id="goldV">0</span><span class="coin"></span></span>
+  </div>
+
+  <div id="pts">نقاط المهارة: 1</div>
+
+  <div id="mapWrap"><canvas id="map" width="168" height="132"></canvas>
+    <div id="sys"><div class="sysBtn" id="sysSound">🔊</div><div class="sysBtn" id="sysHelp">?</div></div>
+  </div>
+
+  <div id="stick"><div id="stickBase"></div><div id="knob"></div></div>
+
+  <div id="skills">
+    <div class="btn" id="atk"><span class="lbl">هجوم</span></div>
+    <div class="btn" id="s1"><span class="key">١</span><span class="lv"></span><span class="plus">+</span><span class="lbl">الحارس</span><div class="cd"></div><div class="cdT"></div></div>
+    <div class="btn" id="s2"><span class="key">٢</span><span class="lv"></span><span class="plus">+</span><span class="lbl">الجدار</span><div class="cd"></div><div class="cdT"></div></div>
+    <div class="btn" id="s3"><span class="key">٣</span><span class="lv"></span><span class="plus">+</span><span class="lbl">الحصن</span><div class="cd"></div><div class="cdT"></div></div>
+  </div>
+
+  <div id="hint">اسحب لتحريك البطل · اضغط المهارات</div>
+  <div id="banner"></div>
+  <div id="dbg"></div>
+
+  <div class="screen" id="start">
+    <div class="card">
+      <h1>نزاع النيل</h1>
+      <p>ثلاثة ممرات وجنغل بينها. فريقان. أبراج تتقدّم.<br>اكسر برج القاعدة عند الخصم لتفوز.</p>
+      <p style="opacity:.6;font-size:12px">اسحب بإبهامك الأيسر للتحرك، واضغط بأصابعك اليمنى على الهجوم والمهارات.</p>
+      <button class="big" id="startBtn">ابدأ المباراة</button>
+    </div>
+  </div>
+
+  <div class="screen hide" id="end">
+    <div class="card">
+      <div id="endTitle">النصر</div>
+      <div id="endSub" style="font-size:13px;opacity:.7;margin-top:6px"></div>
+      <div class="stats">
+        <div><b id="eK">0</b><span>قتلات</span></div>
+        <div><b id="eD">0</b><span>وفيات</span></div>
+        <div><b id="eG">0</b><span>ذهب</span></div>
+        <div><b id="eT">0:00</b><span>المدة</span></div>
+      </div>
+      <button class="big" id="againBtn">مباراة جديدة</button>
+    </div>
+  </div>
+
+  <div id="load">جارٍ التحميل…</div>
+</div>
+<script src="map-ground.js"></script>
+<script src="props.js"></script>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
