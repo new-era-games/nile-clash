@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>نزاع النيل</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b0f14;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+  #app{position:fixed;inset:0}
+  canvas#gl{display:block;width:100%;height:100%}
+
+  /* ---------- top scoreboard ---------- */
+  #top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;direction:ltr;
+    display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;
+    background:rgba(9,13,20,.62);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);font-size:13px;font-weight:700}
+  #top .b{color:#5ec8ff}
+  #top .r{color:#ff7a6b}
+  #top .sep{opacity:.45;font-weight:400}
+  #top .clock{font-variant-numeric:tabular-nums;opacity:.8;font-size:12px;font-weight:600;min-width:40px;text-align:center}
+
+  /* ---------- hero card ---------- */
+  #hero{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;width:150px}
+  .row{display:flex;align-items:center;gap:6px}
+  #lvl{width:26px;height:26px;border-radius:50%;flex:0 0 26px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#1b4f72,#0e2a3d);border:1.5px solid #6fd0ff;font-size:13px;font-weight:800;
+    color:#dff4ff;box-shadow:0 0 8px rgba(80,190,255,.35)}
+  .bars{flex:1;display:flex;flex-direction:column;gap:3px}
+  .bar{position:relative;height:11px;border-radius:6px;background:rgba(0,0,0,.55);overflow:hidden;
+    border:1px solid rgba(255,255,255,.13)}
+  .bar.mana{height:8px}
+  .bar i{position:absolute;top:0;right:0;bottom:0;width:100%;transition:width .12s linear;border-radius:5px}
+  #hpF{background:linear-gradient(180deg,#6ef07a,#27b23c)}
+  #mpF{background:linear-gradient(180deg,#7fd4ff,#2b7fd4)}
+  .bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:8.5px;font-weight:700;
+    color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.2px;direction:ltr}
+  #gold{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:4px;font-size:12px;font-weight:800;
+    color:#ffd86b;text-shadow:0 1px 3px #000}
+  #gold .coin{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a51b);box-shadow:0 0 4px rgba(255,200,60,.6)}
+
+  /* ---------- minimap ---------- */
+  #mapWrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 54px);left:8px;
+    padding:4px;border-radius:10px;background:rgba(9,13,20,.55);border:1px solid rgba(255,255,255,.09)}
+  #map{display:block;border-radius:7px}
+
+  /* ---------- joystick ---------- */
+  #stick{position:absolute;left:0;bottom:0;width:47%;height:38%;max-height:300px;z-index:5}
+  #stickBase{position:absolute;width:128px;height:128px;border-radius:50%;left:50%;bottom:26px;transform:translateX(-50%);
+    border:2px solid rgba(255,255,255,.17);background:radial-gradient(circle,rgba(255,255,255,.09),rgba(255,255,255,.02) 70%,transparent);
+    opacity:.55;transition:opacity .15s}
+  #stickBase.on{opacity:1}
+  #knob{position:absolute;width:58px;height:58px;border-radius:50%;left:50%;bottom:61px;transform:translate(-50%,0);
+    background:radial-gradient(circle at 40% 32%,rgba(255,255,255,.55),rgba(120,200,255,.35));
+    border:2px solid rgba(255,255,255,.5);box-shadow:0 2px 10px rgba(0,0,0,.4);transition:opacity .15s;opacity:.55}
+  #knob.on{opacity:1}
+
+  /* ---------- abilities ---------- */
+  #skills{position:absolute;right:0;bottom:0;width:56%;height:40%;max-height:330px;z-index:6;pointer-events:none}
+  .btn{position:absolute;border-radius:50%;display:grid;place-items:center;pointer-events:auto;
+    background:radial-gradient(circle at 38% 30%,rgba(40,66,92,.97),rgba(8,15,24,.97));
+    border:2px solid rgba(150,205,255,.5);box-shadow:0 3px 12px rgba(0,0,0,.55),inset 0 0 14px rgba(80,170,255,.2);
+    overflow:hidden;font-weight:800;color:#eaf7ff;text-align:center;line-height:1.1}
+  .btn:active{transform:scale(.94);filter:brightness(1.25)}
+  .btn .lbl{position:relative;z-index:2;font-size:10.5px;text-shadow:0 1px 4px #000;padding:0 2px;transition:opacity .1s}
+  .btn .cd{position:absolute;left:0;right:0;bottom:0;height:0%;background:rgba(4,8,14,.78);z-index:1;
+    transition:height .1s linear}
+  .btn .cdT{position:absolute;inset:0;display:grid;place-items:center;z-index:3;font-size:19px;font-weight:900;
+    color:#d6ecff;font-variant-numeric:tabular-nums;text-shadow:0 2px 5px #000;opacity:0}
+  .btn.cooling .lbl{opacity:0}
+  .btn.cooling .cdT{opacity:1}
+  .btn.nomana{border-color:rgba(255,110,110,.5);filter:grayscale(.5)}
+  .btn.ready{box-shadow:0 3px 12px rgba(0,0,0,.5),inset 0 0 18px rgba(120,220,255,.42);border-color:rgba(190,235,255,.8)}
+  #atk{width:96px;height:96px;right:14px;bottom:30px;border-color:rgba(255,205,120,.6);
+    background:radial-gradient(circle at 38% 30%,rgba(120,72,26,.95),rgba(38,20,8,.95))}
+  #atk .lbl{font-size:13px;color:#ffe3ad}
+  #s1{width:70px;height:70px;right:118px;bottom:36px}
+  #s2{width:70px;height:70px;right:96px;bottom:120px}
+  #s3{width:70px;height:70px;right:26px;bottom:140px}
+  .key{position:absolute;top:2px;left:6px;font-size:9px;opacity:.6;z-index:2}
+
+  /* ---------- floating tips ---------- */
+  #hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);
+    font-size:11px;opacity:.55;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+  #banner{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:26px;font-weight:900;
+    text-shadow:0 2px 14px #000;opacity:0;transition:opacity .25s;pointer-events:none;letter-spacing:.5px}
+  #banner.on{opacity:1}
+
+  /* ---------- overlays ---------- */
+  .screen{position:absolute;inset:0;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(ellipse at 50% 35%,rgba(28,58,86,.92),rgba(6,9,14,.97));z-index:20}
+  .screen.hide{display:none}
+  .card{width:100%;max-width:340px;text-align:center}
+  .card h1{font-size:30px;letter-spacing:1px;margin-bottom:6px;
+    background:linear-gradient(180deg,#ffe6a8,#e0a51b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card p{font-size:13px;line-height:1.7;opacity:.8;margin-bottom:18px}
+  .big{display:block;width:100%;padding:16px;border-radius:16px;border:0;font-size:17px;font-weight:800;
+    color:#10161e;background:linear-gradient(180deg,#ffe08a,#e8a51a);box-shadow:0 6px 22px rgba(232,165,26,.35);
+    font-family:inherit;margin-top:10px}
+  .big:active{transform:scale(.97)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}
+  .stats div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}
+  .stats b{display:block;font-size:19px;color:#ffe08a}
+  .stats span{font-size:11px;opacity:.65}
+  #endTitle{font-size:40px;font-weight:900;margin-bottom:2px}
+  .win{color:#7df08a;text-shadow:0 0 26px rgba(90,240,140,.45)}
+  .lose{color:#ff8b7a;text-shadow:0 0 26px rgba(255,110,90,.35)}
+  #load{position:absolute;inset:0;display:grid;place-items:center;background:#0b0f14;z-index:30;font-size:14px;opacity:.85}
+  #load.hide{display:none}
+  #dbg{position:absolute;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);font-size:9px;opacity:.5;
+    font-family:ui-monospace,monospace;display:none;direction:ltr}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+
+  <div id="top">
+    <span class="b" id="kB">0</span><span class="sep">:</span><span class="r" id="kR">0</span>
+    <span class="clock" id="clock">0:00</span>
+  </div>
+
+  <div id="hero">
+    <div class="row">
+      <div id="lvl">1</div>
+      <div class="bars">
+        <div class="bar"><i id="hpF"></i><span id="hpT">0/0</span></div>
+        <div class="bar mana"><i id="mpF"></i></div>
+      </div>
+    </div>
+    <div id="gold"><span id="goldV">0</span><span class="coin"></span></div>
+  </div>
+
+  <div id="mapWrap"><canvas id="map" width="74" height="140"></canvas></div>
+
+  <div id="stick"><div id="stickBase"></div><div id="knob"></div></div>
+
+  <div id="skills">
+    <div class="btn" id="atk"><span class="lbl">هجوم</span></div>
+    <div class="btn" id="s1"><span class="key">١</span><span class="lbl">ضربة<br>السيف</span><div class="cd"></div><div class="cdT"></div></div>
+    <div class="btn" id="s2"><span class="key">٢</span><span class="lbl">رمح<br>الرمال</span><div class="cd"></div><div class="cdT"></div></div>
+    <div class="btn" id="s3"><span class="key">٣</span><span class="lbl">عاصفة<br>الرمال</span><div class="cd"></div><div class="cdT"></div></div>
+  </div>
+
+  <div id="hint">اسحب على يسار الشاشة للتحرك</div>
+  <div id="banner"></div>
+  <div id="dbg"></div>
+
+  <div class="screen" id="start">
+    <div class="card">
+      <h1>نزاع النيل</h1>
+      <p>ثلاثة ممرات وجنغل بينها. فريقان. أبراج تتقدّم.<br>اكسر برج القاعدة عند الخصم لتفوز.</p>
+      <p style="opacity:.6;font-size:12px">اسحب بإبهامك الأيسر للتحرك، واضغط بأصابعك اليمنى على الهجوم والمهارات.</p>
+      <button class="big" id="startBtn">ابدأ المباراة</button>
+    </div>
+  </div>
+
+  <div class="screen hide" id="end">
+    <div class="card">
+      <div id="endTitle">النصر</div>
+      <div id="endSub" style="font-size:13px;opacity:.7;margin-top:6px"></div>
+      <div class="stats">
+        <div><b id="eK">0</b><span>قتلات</span></div>
+        <div><b id="eD">0</b><span>وفيات</span></div>
+        <div><b id="eG">0</b><span>ذهب</span></div>
+        <div><b id="eT">0:00</b><span>المدة</span></div>
+      </div>
+      <button class="big" id="againBtn">مباراة جديدة</button>
+    </div>
+  </div>
+
+  <div id="load">جارٍ التحميل…</div>
+</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
